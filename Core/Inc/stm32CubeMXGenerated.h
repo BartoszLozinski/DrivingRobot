@@ -15,7 +15,6 @@ extern SPI_HandleTypeDef hspi1;
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 void MX_I2C1_Init(void);
-void MX_I2C2_Init(void);
 void MX_TIM3_Init(void);
 void MX_SPI1_Init(void);
 
