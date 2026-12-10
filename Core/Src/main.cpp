@@ -22,32 +22,23 @@ Peripherals::HAL::Pwm tim3_ch2_pa7_right{ htim3, TIM_CHANNEL_2 }; //PA7
 Device::LPS25HB_Async lps25hbAsync{ i2c1IT };
 Device::ICM20948_Async_Spi icm20948Async{ spi1IT, spi1_cs };
 
+void InitSTM32CubeMXGenerated();
+
 int main()
 {
-    /* MCU Configuration--------------------------------------------------------*/
-    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-    HAL_Init();
-    SystemClock_Config();
-    /* Initialize all configured peripherals */
-
-    MX_I2C1_Init();
-    MX_TIM3_Init();
-    MX_SPI1_Init();
-    
-    float temperature = 0.0f;
-    uint32_t pressure = 0;
-    
+    InitSTM32CubeMXGenerated();
     WheelsController wheelsController{ tim3_ch1_pa6_left, tim3_ch2_pa7_right };
 
+    Device::LPS25HB::MeasuremntSample lps25hbSample{};
     Task<RegisterLevel::STM32_L4::SoftwareTimer> readLPS25HBSensorTask{ 500, [&]()
     {
         if (lps25hbAsync.IsAwake())
         {
             if (const auto readTemp = lps25hbAsync.ReadTemperature(); readTemp)
-                temperature = readTemp.value();
+                lps25hbSample.temperature_C = readTemp.value();
 
             if (const auto readPressure = lps25hbAsync.ReadPressure(); readPressure)
-                pressure = readPressure.value();
+                lps25hbSample.pressure_hPa = readPressure.value();
         }
         else
         {
@@ -58,7 +49,7 @@ int main()
     Task<RegisterLevel::STM32_L4::SoftwareTimer> printTemperaturePressureTask{ 2000, [&]()
     {
         char messageBuffer[48];
-        snprintf(messageBuffer, sizeof(messageBuffer), "Temp: %.2f C, Pressure: %lu hPa\r\n", temperature, pressure);
+        snprintf(messageBuffer, sizeof(messageBuffer), "Temp: %.2f C, Pressure: %lu hPa\r\n", lps25hbSample.temperature_C, lps25hbSample.pressure_hPa);
         uart2.Transmit(reinterpret_cast<const uint8_t*>(messageBuffer), strlen(messageBuffer));
     }};
 
@@ -149,6 +140,20 @@ int main()
         scheduler.Run();
     }
 }
+
+void InitSTM32CubeMXGenerated()
+{
+    /* MCU Configuration--------------------------------------------------------*/
+    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+    HAL_Init();
+    SystemClock_Config();
+    /* Initialize all configured peripherals */
+
+    MX_I2C1_Init();
+    MX_TIM3_Init();
+    MX_SPI1_Init();
+}
+
 
 void Error_Handler(void)
 {

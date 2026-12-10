@@ -5,6 +5,15 @@
 
 namespace Device
 {
+    namespace LPS25HB
+    {
+        struct MeasuremntSample
+        {
+            float temperature_C{};
+            int32_t pressure_hPa{};
+        };
+    }
+
     class LPS25HBBase
     {
     protected:
