@@ -5,6 +5,19 @@ I2C_HandleTypeDef hi2c2;
 TIM_HandleTypeDef htim3;
 SPI_HandleTypeDef hspi1;
 
+void InitSTM32CubeMXGenerated(void)
+{
+    /* MCU Configuration--------------------------------------------------------*/
+    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+    HAL_Init();
+    SystemClock_Config();
+    /* Initialize all configured peripherals */
+
+    MX_I2C1_Init();
+    MX_TIM3_Init();
+    MX_SPI1_Init();
+}
+
 //Stm32CubeIDE generated functions
 void SystemClock_Config(void)
 {

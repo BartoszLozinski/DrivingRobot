@@ -3,33 +3,18 @@
 
 #include "stm32CubeMXGenerated.h"
 #include "Peripherals/Timer/RegisterLevel/SoftwareTimer.hpp"
-#include "Peripherals/I2C/HAL/I2C_IT.hpp"
-#include "Peripherals/SPI/HAL/Spi_IT.hpp"
-#include "CommunicationUtils/LineParser/LineParser.hpp"
-#include "Peripherals/Timer/HAL/Pwm.hpp"
-#include "Devices/LPS25HB/LPS25HB_Async.hpp"
-#include "Devices/ICM20948/ICM20948_Async_Spi.hpp"
 #include "../Inc/peripheralsDefinition.h"
 #include "Scheduler/Task.hpp"
 #include "Scheduler/Scheduler.hpp"
 #include "WheelsController/WheelsController.hpp"
 
-Peripherals::HAL::I2C_IT i2c1IT{ hi2c1 };
-Peripherals::HAL::Spi_IT spi1IT{ hspi1 };
-Peripherals::HAL::Pwm tim3_ch1_pa6_left{ htim3, TIM_CHANNEL_1 }; //PA6
-Peripherals::HAL::Pwm tim3_ch2_pa7_right{ htim3, TIM_CHANNEL_2 }; //PA7
-
-Device::LPS25HB_Async lps25hbAsync{ i2c1IT };
-Device::ICM20948_Async_Spi icm20948Async{ spi1IT, spi1_cs };
-
-void InitSTM32CubeMXGenerated();
-
 int main()
 {
     InitSTM32CubeMXGenerated();
+
     WheelsController wheelsController{ tim3_ch1_pa6_left, tim3_ch2_pa7_right };
 
-    Device::LPS25HB::MeasuremntSample lps25hbSample{};
+    Device::LPS25HBMeasuremntSample lps25hbSample{};
     Task<RegisterLevel::STM32_L4::SoftwareTimer> readLPS25HBSensorTask{ 500, [&]()
     {
         if (lps25hbAsync.IsAwake())
@@ -106,26 +91,7 @@ int main()
                                                       , readICM20948Accelerometer
                                                       , printAccelerometer } };
 
-
-    uart1.Init(uart1Tx, uart1Rx, 9600, IRQn_Type::USART1_IRQn, 1);
-    uart2.Init(uart2Tx, uart2Rx, 115200, IRQn_Type::USART2_IRQn, 2);
-    spi1_cs.Init();
-    spi1_cs.Set();
-
-    tb6612fngStandby.Init();
-    tb6612fngAIn1.Init();
-    tb6612fngAIn2.Init();
-    tb6612fngBIn1.Init();
-    tb6612fngBIn2.Init();
-
-    tim3_ch1_pa6_left.Start();
-    tim3_ch2_pa7_right.Start();
-
-    tb6612fngStandby.Set();
-    tb6612fngAIn1.Clear();
-    tb6612fngAIn2.Set();
-    tb6612fngBIn1.Clear();
-    tb6612fngBIn2.Set();
+    InitPeripherals();
 
     while (true)
     {
@@ -140,20 +106,6 @@ int main()
         scheduler.Run();
     }
 }
-
-void InitSTM32CubeMXGenerated()
-{
-    /* MCU Configuration--------------------------------------------------------*/
-    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-    HAL_Init();
-    SystemClock_Config();
-    /* Initialize all configured peripherals */
-
-    MX_I2C1_Init();
-    MX_TIM3_Init();
-    MX_SPI1_Init();
-}
-
 
 void Error_Handler(void)
 {

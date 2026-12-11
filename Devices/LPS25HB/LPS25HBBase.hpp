@@ -5,14 +5,11 @@
 
 namespace Device
 {
-    namespace LPS25HB
+    struct LPS25HBMeasuremntSample
     {
-        struct MeasuremntSample
-        {
-            float temperature_C{};
-            int32_t pressure_hPa{};
-        };
-    }
+        float temperature_C{};
+        int32_t pressure_hPa{};
+    };
 
     class LPS25HBBase
     {

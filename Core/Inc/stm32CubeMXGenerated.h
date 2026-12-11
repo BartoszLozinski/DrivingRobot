@@ -20,6 +20,9 @@ void MX_SPI1_Init(void);
 
 //END - CUBE GENERATED
 
+void InitSTM32CubeMXGenerated(void);
+
 #ifdef __cplusplus
 }
 #endif
+
