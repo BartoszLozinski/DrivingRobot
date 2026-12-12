@@ -6,6 +6,7 @@ target_sources(${CMAKE_PROJECT_NAME}
     PRIVATE
         Src/stm32CubeMXGenerated.c
         Src/peripheralsDefinition.cpp
+        Src/Callbacks.cpp
         Src/main.cpp
         Src/stm32l4xx_hal_msp.c
         Src/stm32l4xx_it.c
