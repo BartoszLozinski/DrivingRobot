@@ -14,6 +14,9 @@ target_sources(${CMAKE_PROJECT_NAME}
         Src/sysmem.c
         Src/system_stm32l4xx.c
         Startup/startup_stm32l476rgtx.s
+        Tasks/WheelsControllerTask.cpp
+        Tasks/ICM20948Telemetry.cpp
+        Tasks/LPS25HBTelemetry.cpp
 )
 
 target_include_directories(${CMAKE_PROJECT_NAME}
@@ -30,6 +33,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         Timer
         Timer_RegisterLevel
         # UART_HAL
+        UartInterfaces
         UART_RegisterLevel
         ICM20948
         LPS25HB

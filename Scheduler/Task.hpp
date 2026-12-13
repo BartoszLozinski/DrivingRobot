@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <functional>
 
-
 template<typename T>
 concept TimerConcept = requires(T t)
 {
